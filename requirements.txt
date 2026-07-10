@@ -1,0 +1,2 @@
+# This project uses Python's built-in libraries (http.server, socketserver, json).
+# No external pip dependencies are required.

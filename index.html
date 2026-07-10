@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UMass Building Busyness Tracker</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Track and report the busyness and occupancy of campus buildings at UMass Amherst. Real-time updates and location proximity tracking.">
+</head>
+<body>
+
+  <!-- ============================================== -->
+  <!-- LOGIN SCREEN (REQUIRED FOR ACCESS) -->
+  <!-- ============================================== -->
+  <div class="login-view-container" id="login-container">
+    <div class="login-card">
+      <div class="login-logo-container">
+        <div class="login-logo-icon">
+          <!-- Shield/Building SVG -->
+          <svg viewBox="0 0 24 24">
+            <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 17.92c-.34 0-.68-.08-1-.24l-3-1.5c-1.2-.6-2-1.85-2-3.18V10.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v3h6v-3c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v4.5c0 1.33-.8 2.58-2 3.18l-3 1.5c-.32.16-.66.24-1 .24z"/>
+          </svg>
+        </div>
+        <h2 class="login-title">UMASS AMHERST</h2>
+        <p class="login-subtitle">Building Busyness Tracker</p>
+      </div>
+      <form class="login-form" id="login-form" onsubmit="return false;">
+        <div class="input-group">
+          <label class="input-label" for="login-email">UMass Email Address</label>
+          <input type="email" id="login-email" class="login-input" placeholder="NetID@umass.edu" required>
+          <div class="login-error" id="login-email-error">Please enter an official @umass.edu email address.</div>
+        </div>
+        <div class="input-group">
+          <label class="input-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="login-input" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="login-btn" id="login-submit-btn">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Mobile App Wrapper -->
+  <main class="app-container" id="app-root">
+    
+    <!-- ============================================== -->
+    <!-- VIEW 1: HOMEPAGE VIEW -->
+    <!-- ============================================== -->
+    <section id="home-view" class="page-view active">
+      <div class="widgets-grid">
+        <!-- Widget 1: UMass Hero Poster widget -->
+        <div class="widget hero-widget" onclick="navigateTo('search')">
+          <img src="umass_campus_sunset.png" alt="UMass Chapel">
+          <div class="homepage-hero-overlay">
+            <div class="year-badge">2026</div>
+            <div class="umass-title-large">UMASS</div>
+          </div>
+        </div>
+        
+        <!-- Row 1: Time & Date (Two Square Widgets) -->
+        <div class="widgets-row-double">
+          <div class="widget time-only-widget">
+            <div class="time-only-label">CURRENT TIME</div>
+            <div class="time-only-val" id="widget-time-val">--:--</div>
+            <div class="time-only-ampm" id="widget-ampm-val">--</div>
+          </div>
+          
+          <div class="widget date-only-widget">
+            <div class="date-only-day" id="widget-date-day">---</div>
+            <div class="date-only-month" id="widget-date-month">---</div>
+            <div class="date-only-num" id="widget-date-num">--</div>
+          </div>
+        </div>
+        
+        <!-- Row 2: Starred & Proximity (Two Square Widgets) -->
+        <div class="widgets-row-double">
+          <div class="widget starred-widget" onclick="navigateTo('starred')">
+            <div class="starred-widget-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"/></svg>
+            </div>
+            <div class="starred-widget-count" id="widget-starred-count">0 STARRED</div>
+            <div class="starred-widget-label">FAVORITES</div>
+          </div>
+          
+          <div class="widget nearby-shortcut-widget" onclick="navigateTo('nearby')">
+            <div class="nearby-shortcut-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </div>
+            <div class="nearby-shortcut-title" id="widget-nearest-name">CAMPUS POND</div>
+            <div class="nearby-shortcut-label">NEAREST TO YOU</div>
+          </div>
+        </div>
+        
+        <!-- Widget 6: Campus Summary Widget (Wide) -->
+        <div class="widget campus-summary-widget" onclick="navigateTo('search')">
+          <div class="summary-top-row">
+            <div class="summary-label">UMASS AMHERST</div>
+            <div class="summary-live-dot"></div>
+          </div>
+          <div class="summary-stats-title" id="widget-open-count-text">-- / -- OPEN NOW</div>
+          <div class="summary-stats-desc">Crowdsourced real-time busyness active</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- VIEW 2: NEARBY BUILDINGS VIEW -->
+    <!-- ============================================== -->
+    <section id="nearby-view" class="page-view">
+      <header>
+        <h2 class="page-title-label">WHERE ARE YOU RIGHT NOW?</h2>
+      </header>
+      
+      <!-- Bouncing Red Location Pin -->
+      <div class="map-pin-container">
+        <svg class="location-pin-svg" viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+      
+      <h3 class="list-section-title">BUILDINGS NEAR YOU</h3>
+      <h4 class="list-section-subtitle">BUSY?</h4>
+      
+      <div id="nearby-list-container" class="building-list">
+        <!-- Sorted by proximity dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- VIEW 3: STARRED BUILDINGS VIEW -->
+    <!-- ============================================== -->
+    <section id="starred-view" class="page-view">
+
+      
+      <!-- Profile Area avatar mockup -->
+      <div class="profile-avatar-container">
+        <div class="profile-avatar">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Logged in user info -->
+      <div class="profile-meta-info">
+        <div class="profile-email" id="profile-email-text">NetID@umass.edu</div>
+        <button class="signout-btn" id="profile-signout-btn">Sign Out</button>
+      </div>
+      
+      <div id="starred-list-container" class="building-list">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- VIEW 4: SEARCH VIEW -->
+    <!-- ============================================== -->
+    <section id="search-view" class="page-view">
+
+      
+      <!-- Capsule Search bar -->
+      <div class="search-container">
+        <div class="search-bar-wrapper">
+          <!-- Search magnifying glass -->
+          <svg class="search-icon" viewBox="0 0 24 24">
+            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+          </svg>
+          
+          <input type="text" id="building-search-input" class="search-input" placeholder="Search buildings..." aria-label="Search UMass buildings">
+          
+          <!-- Microphone SVG -->
+          <svg class="mic-icon" viewBox="0 0 24 24" onclick="showToast('Voice Search is not active')">
+            <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+          </svg>
+        </div>
+      </div>
+      
+      <div id="search-list-container" class="building-list">
+        <!-- List of all buildings dynamically filtered -->
+      </div>
+      
+      <div class="footer-text">UMASS AMHERST</div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- VIEW 5: BUILDING DETAIL VIEW -->
+    <!-- ============================================== -->
+    <section id="detail-view" class="page-view">
+      <!-- Back navigation button -->
+      <div class="back-button-container">
+        <button class="back-btn" onclick="navigateTo('search')" id="detail-back-button">
+          <!-- Back arrow -->
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Back to list
+        </button>
+      </div>
+      
+      <!-- Building general summary -->
+      <div class="building-detail-header">
+        <div class="building-detail-icon-circle">
+          <!-- House / building outline -->
+          <svg viewBox="0 0 24 24">
+            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+          </svg>
+        </div>
+        
+        <h2 class="building-detail-title" id="detail-building-name">BUILDING NAME</h2>
+        <div class="building-detail-hours" id="detail-building-hours">OPEN HOURS</div>
+        
+        <!-- Toggle Star Button -->
+        <button class="star-btn" id="detail-star-toggle" style="font-size: 13px; font-weight:600; text-transform:uppercase; letter-spacing:0.1em; color:var(--text-dark); display:flex; align-items:center; gap:8px;">
+          <svg id="detail-star-svg" viewBox="0 0 24 24" width="22" height="22">
+            <path d="M12 2l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"/>
+          </svg>
+          Favorite Building
+        </button>
+      </div>
+      
+      <!-- Crowd Meter section -->
+      <h3 class="detail-section-title">CROWD METER:</h3>
+      <div class="crowd-meter-wrapper">
+        <div class="crowd-meter-bar-container">
+          <div class="crowd-meter-bar-fill" id="detail-meter-fill"></div>
+          <div class="crowd-meter-text" id="detail-meter-text">MODERATE (45%)</div>
+        </div>
+      </div>
+      
+      <!-- Crowd voting reporting row -->
+      <div class="detail-voting-row">
+        <div class="building-info-left">
+          <div id="detail-vote-status-dot" class="status-dot"></div>
+          <div class="building-name-text" id="detail-vote-building-name" style="max-width: 140px;">BUILDING NAME</div>
+        </div>
+        <div class="action-buttons-right">
+          <button class="vote-btn green" id="detail-vote-green" title="Empty">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M6 20c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+          </button>
+          <button class="vote-btn yellow" id="detail-vote-yellow" title="Somewhat Busy">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M3 19c0-2 1.5-3.5 3.5-3.5S10 17 10 19" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="16" cy="9" r="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M13 19c0-1.5 1.2-2.5 2.5-2.5S18 17.5 18 19" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+          <button class="vote-btn red" id="detail-vote-red" title="Busy Busy">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M6 18c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="6" cy="9" r="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M2 19c0-1.5 1.2-2.5 2.5-2.5S7 17.5 7 19" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="18" cy="9" r="2" stroke="currentColor" stroke-width="2" fill="none"/><path d="M15 19c0-1.5 1.2-2.5 2.5-2.5S20 17.5 20 19" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Hourly tracker canvas chart -->
+      <h3 class="detail-section-title">HOURLY TRACKER:</h3>
+      <div class="chart-container">
+        <div class="chart-canvas-wrapper">
+          <canvas id="hourly-tracker-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TABS / NAVIGATION BAR (STICKY BOTTOM) -->
+    <!-- ============================================== -->
+    <nav class="bottom-nav-bar" aria-label="Main Navigation">
+      <button class="nav-tab active" data-target="home" aria-label="Go to Homepage">
+        <!-- Home icon -->
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      
+      <button class="nav-tab" data-target="nearby" aria-label="Go to Nearby Buildings">
+        <!-- Map Pin icon -->
+        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+        <span>Nearby</span>
+      </button>
+      
+      <button class="nav-tab" data-target="starred" aria-label="Go to Starred Buildings">
+        <!-- Star Sparkle icon -->
+        <svg viewBox="0 0 24 24"><path d="M12 2l2.4 7.2 7.2 2.4-7.2 2.4-2.4 7.2-2.4-7.2-7.2-2.4 7.2-2.4z"/></svg>
+        <span>Starred</span>
+      </button>
+      
+      <button class="nav-tab" data-target="search" aria-label="Go to Search Page">
+        <!-- Search icon -->
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span>Search</span>
+      </button>
+    </nav>
+
+  </main>
+
+  <!-- ============================================== -->
+  <!-- DIALOG: LOCATION ACCESS REQUEST MODAL -->
+  <!-- ============================================== -->
+  <div class="modal-overlay" id="location-modal">
+    <div class="modal-card">
+      <div class="modal-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+        </svg>
+      </div>
+      <h2 class="modal-title">Location Access</h2>
+      <p class="modal-body">
+        Please allow location access to discover UMass Amherst buildings near you and calculate accurate walking distances.
+      </p>
+      <div class="modal-actions">
+        <button class="modal-btn secondary" onclick="closeLocationModal()">Later</button>
+        <button class="modal-btn primary" onclick="requestUserLocation()">Allow Access</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast" class="toast">Action completed successfully</div>
+
+  <!-- Main JavaScript Bundle -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
